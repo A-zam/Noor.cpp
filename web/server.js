@@ -14,7 +14,10 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
-const PORT = 3000;
+// Hosting services give the port in the PORT variable and need the server to listen on every
+// address. On your own computer nothing is set, so it stays on localhost:3000 as before.
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
 const ROOT = path.join(__dirname, '..');                       // the project folder
 const PUBLIC = path.join(__dirname, 'public');
 const ENGINE = path.join(__dirname, 'engine', process.platform === 'win32' ? 'engine.exe' : 'engine');
@@ -46,6 +49,32 @@ function callEngine(command, params) {
   return job;
 }
 
+// ---------- public demo: put the sample data back every few minutes ----------
+
+// Optional. Set DEMO_RESET_MINUTES (for example 10) and keep a clean copy of the six data files in
+// the folder "data-sample". Every N minutes the files in "data" are replaced by that copy, so
+// visitors who play with the demo cannot leave it in a mess. It waits in the same line as the
+// engine, so it never overwrites a file while the engine is writing it.
+const SAMPLE = path.join(ROOT, 'data-sample');
+const RESET_MINUTES = Number(process.env.DEMO_RESET_MINUTES) || 0;
+
+function restoreSampleData() {
+  for (const name of fs.readdirSync(SAMPLE)) {
+    if (name.endsWith('.txt')) fs.copyFileSync(path.join(SAMPLE, name), path.join(ROOT, 'data', name));
+  }
+  console.log('Demo data restored from data-sample.');
+}
+
+if (RESET_MINUTES > 0) {
+  if (fs.existsSync(SAMPLE)) {
+    setInterval(() => {
+      line = line.then(() => { try { restoreSampleData(); } catch (e) { console.log('Reset failed: ' + e.message); } });
+    }, RESET_MINUTES * 60000);
+  } else {
+    console.log('DEMO_RESET_MINUTES is set but the folder data-sample does not exist: no reset.');
+  }
+}
+
 // ---------- helpers ----------
 
 function readBody(req) {
@@ -75,6 +104,7 @@ function sendJson(res, status, data, extraHeaders) {
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
+  '.png': 'image/png',
 };
 
 function sendFile(res, urlPath) {
@@ -136,6 +166,6 @@ http.createServer((req, res) => {
   } else {
     sendFile(res, url.pathname);
   }
-}).listen(PORT, '127.0.0.1', () => {
-  console.log('LearNoor is running: http://localhost:' + PORT);
+}).listen(PORT, HOST, () => {
+  console.log('LearNoor is running on ' + HOST + ':' + PORT);
 });

@@ -1,0 +1,7 @@
+.git
+*.exe
+web/engine/engine
+learnoor
+test
+tests
+docs
