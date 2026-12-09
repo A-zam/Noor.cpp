@@ -204,6 +204,7 @@ web/engine/api.cpp   C++ bridge: one command in, JSON out, calls the same module
 web/server.js        Node server: sessions, passes requests to engine.exe
 web/public/          the pages: index.html, app.js, style.css, logo, fonts
 web/run_web.bat      builds the engine and starts the server
+web/run_web_wifi.bat  same, but phones on the same wifi can open it (prints the address)
 ```
 
 ## 6. Who explains what (defense)
@@ -225,6 +226,7 @@ g++ -std=c++17 src/*.cpp -o learnoor        (program, run from the project root)
 .\learnoor.exe
 tests\run_tests.bat                          (all tests)
 web\run_web.bat                              (web version: builds the engine, starts the server on http://localhost:3000)
+web\run_web_wifi.bat                         (same, for phones on the same wifi; prints the address to open)
 ```
 Logins: admin/admin123 (director), manager/manager123, teacher/teacher123. The program edits data/*.txt; `git restore data/` brings the sample data back.
 

@@ -12,6 +12,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 const { execFile } = require('child_process');
 
 // Hosting services give the port in the PORT variable and need the server to listen on every
@@ -168,4 +169,11 @@ http.createServer((req, res) => {
   }
 }).listen(PORT, HOST, () => {
   console.log('LearNoor is running on ' + HOST + ':' + PORT);
+  if (HOST === '0.0.0.0') {   // tell the user which address to type (or turn into a QR code) on a phone
+    for (const list of Object.values(os.networkInterfaces())) {
+      for (const n of list || []) {
+        if (n.family === 'IPv4' && !n.internal) console.log('Phone on the same wifi, open: http://' + n.address + ':' + PORT);
+      }
+    }
+  }
 });

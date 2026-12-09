@@ -16,6 +16,7 @@ browser (HTML/CSS/JS)  --->  server.js (Node)  --->  engine.exe  --->  src/*.cpp
 ## 2. Run it
 ```
 web\run_web.bat          builds engine.exe, then starts the server
+web\run_web_wifi.bat     same, but phones on the same wifi can open it (prints the address; allow Node.js in the firewall)
 ```
 Open http://localhost:3000. Logins: admin/admin123 (director), manager/manager123, teacher/teacher123. Stop with Ctrl+C. By hand: build the engine with the command at the top of `web/engine/api.cpp`, then `node web/server.js`. Rebuild the engine after any change in `src/` or `api.cpp`; the pages (`web/public`) need only a browser refresh.
 
